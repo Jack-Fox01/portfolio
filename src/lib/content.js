@@ -16,6 +16,7 @@ export const PROJECTS = [
     image: littleLemon,
     alt: 'Little Lemon home page with a large lemon slice beside the restaurant name',
     code: 'https://github.com/Jack-Fox01/little-lemon',
+    live: 'https://jack-fox01.github.io/little-lemon/',
   },
   {
     title: 'Pomodoro',
