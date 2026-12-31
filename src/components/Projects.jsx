@@ -5,7 +5,7 @@ export default function Projects() {
   return (
     <section className="projects" id="projects" tabIndex={-1}>
       <div className="wrap">
-        <h2>Featured projects</h2>
+        <h2>Featured Projects</h2>
         <ul className="grid">
           {PROJECTS.map((project) => <ProjectCard key={project.title} {...project} />)}
         </ul>

@@ -1,10 +1,10 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import useSubmit from '../hooks/useSubmit.js'
+import { useId, useRef, useState } from 'react'
+import useSubmit, { IS_SIMULATED } from '../hooks/useSubmit.js'
 import { SOCIALS } from '../lib/content.js'
 import { EMPTY, TYPES, validate } from '../lib/validate.js'
+import Alert from './Alert.jsx'
 
 const LINKEDIN = SOCIALS.find((social) => social.id === 'linkedin').url
-const linkedIn = <a href={LINKEDIN} target="_blank" rel="noreferrer">LinkedIn</a>
 
 function Field({ label, error, children }) {
   const id = useId()
@@ -17,30 +17,12 @@ function Field({ label, error, children }) {
   )
 }
 
-function Result({ status, name }) {
-  const box = useRef(null)
-  useEffect(() => box.current.focus(), [])
-  return (
-    <div className={`result result-${status}`} role={status === 'failed' ? 'alert' : 'status'} tabIndex={-1} ref={box}>
-      {status === 'sent' && <p><strong>Thanks, {name}. Your message is on its way.</strong></p>}
-      {status === 'demo' && (
-        <p><strong>Thanks, {name}. Your message passed every check.</strong> This form isn’t connected to my inbox yet, so please reach me on {linkedIn}.</p>
-      )}
-      {status === 'failed' && (
-        <p><strong>Your message didn’t send.</strong> It’s still in the form, so you can try again, or reach me on {linkedIn}.</p>
-      )}
-    </div>
-  )
-}
-
 export default function Contact() {
   const [values, setValues] = useState(EMPTY)
   const [touched, setTouched] = useState({})
-  const [sender, setSender] = useState('')
-  const { status, submit } = useSubmit()
+  const { isLoading, response, submit } = useSubmit()
   const form = useRef(null)
   const errors = validate(values)
-  const sending = status === 'sending'
 
   const shown = (name) => (touched[name] ? errors[name] : undefined)
   const bind = (name) => ({
@@ -52,15 +34,15 @@ export default function Contact() {
 
   async function onSubmit(event) {
     event.preventDefault()
-    if (sending) return
+    if (isLoading) return
     const [firstInvalid] = Object.keys(errors)
     if (firstInvalid) {
-      setTouched({ name: true, email: true, message: true })
+      setTouched({ firstName: true, email: true, comment: true })
       form.current.elements[firstInvalid].focus()
       return
     }
-    setSender(values.name.trim().split(/\s+/)[0])
-    if (await submit(values)) {
+    const result = await submit(values)
+    if (result.type === 'success') {
       setValues(EMPTY)
       setTouched({})
     }
@@ -68,30 +50,35 @@ export default function Contact() {
 
   return (
     <section className="contact" id="contact" tabIndex={-1}>
-      <div className="wrap contact-row">
-        <div>
-          <h2>Contact me</h2>
-          <p>Have a role, a project or a question? Tell me a bit about it.</p>
-        </div>
+      <div className="wrap contact-column">
+        <h2>Contact me</h2>
         <form ref={form} onSubmit={onSubmit} noValidate>
-          <Field label="Name" error={shown('name')}>
-            {(a) => <input autoComplete="name" required {...a} {...bind('name')} />}
+          <Field label="Name" error={shown('firstName')}>
+            {(a) => <input autoComplete="given-name" required {...a} {...bind('firstName')} />}
           </Field>
-          <Field label="Email" error={shown('email')}>
+          <Field label="Email Address" error={shown('email')}>
             {(a) => <input type="email" autoComplete="email" required {...a} {...bind('email')} />}
           </Field>
-          <Field label="What is it about?">
+          <Field label="Type of enquiry">
             {(a) => (
               <select {...a} {...bind('type')}>
                 {Object.entries(TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
             )}
           </Field>
-          <Field label="Message" error={shown('message')}>
-            {(a) => <textarea rows="6" required {...a} {...bind('message')} />}
+          <Field label="Your message" error={shown('comment')}>
+            {(a) => <textarea rows="7" required {...a} {...bind('comment')} />}
           </Field>
-          <button className="button" type="submit" aria-disabled={sending}>{sending ? 'Sending…' : 'Send message'}</button>
-          {['sent', 'demo', 'failed'].includes(status) && <Result status={status} name={sender} />}
+          <button className="button" type="submit" aria-disabled={isLoading} aria-label={isLoading ? 'Submitting' : undefined}>
+            {isLoading ? <span className="spinner" /> : 'Submit'}
+          </button>
+          {response && <Alert {...response} />}
+          {IS_SIMULATED && (
+            <p className="note">
+              This is a course demo with a simulated server, so messages aren’t delivered. To reach me, use{' '}
+              <a href={LINKEDIN} target="_blank" rel="noreferrer">LinkedIn</a>.
+            </p>
+          )}
         </form>
       </div>
     </section>

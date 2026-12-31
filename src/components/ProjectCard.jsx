@@ -1,21 +1,14 @@
-const External = ({ href, title, children }) => (
-  <a href={href} target="_blank" rel="noreferrer">
-    {children}<span className="hidden"> for {title} (opens in a new tab)</span>
-  </a>
-)
-
-export default function ProjectCard({ title, tech, text, image, alt, code, live }) {
+export default function ProjectCard({ title, description, image, alt, url }) {
   return (
     <li className="card">
-      <img src={image} alt={alt} width="1200" height="750" loading="lazy" />
+      <img src={image} alt={alt} width="1200" height="750" decoding="async" />
       <div className="card-body">
         <h3>{title}</h3>
-        <p className="tech">{tech}</p>
-        <p>{text}</p>
-        <p className="card-links">
-          {live && <External href={live} title={title}>Live site</External>}
-          <External href={code} title={title}>Code</External>
-        </p>
+        <p>{description}</p>
+        <a href={url} target="_blank" rel="noreferrer" aria-label={`See more about ${title} (opens in a new tab)`}>
+          See more
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M10.5 4.5 16 10l-5.5 5.5" /></svg>
+        </a>
       </div>
     </li>
   )
